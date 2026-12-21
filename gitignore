@@ -1,0 +1,23 @@
+# dane (pobierane przez kod)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# tekst pracy (nie publikować przed weryfikacją antyplagiatową)
+praca/
+*.docx
+
+# system
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
