@@ -1,30 +1,32 @@
-"""Scraper drużynowych statystyk meczowych z Understat (xG, npxG, xPts, PPDA, Deep).
+"""Scraper drużynowych statystyk meczowych Understat (xG, npxG, xPts, PPDA, Deep)
+z publicznego archiwum internetu (Wayback Machine, web.archive.org).
 
-Understat nie udostępnia oficjalnego API. Strona ładuje dane ligi przez wewnętrzne
-zapytanie /getLeagueData/<liga>/<sezon>, które zwraca JSON z trzema częściami:
-  dates   - lista meczów (drużyny, data, gole, xG),
-  teams   - historia meczów każdej drużyny (npxG, xPts, PPDA, deep),
-  players - statystyki sezonowe zawodników (tu nieużywane).
+Od listopada 2026 understat.com jest niedostępny (strona "We will come back soon"),
+dlatego dane pobierane są z kopii zarchiwizowanych przed awarią. Dla każdego sezonu:
+  1) szukamy w indeksie archiwum (CDX API) kopii wewnętrznego zapytania strony
+     /getLeagueData/EPL/<rok>, które zwraca JSON;
+  2) jeśli jej nie ma albo jest niepełna, szukamy kopii strony /league/EPL/<rok>,
+     w której kodzie dane są zapisane jako JSON.parse('...').
+Kopię przyjmujemy dopiero wtedy, gdy zawiera komplet 380 rozegranych meczów.
+Skąd pochodzi każdy sezon, zapisujemy w pliku sources.csv (do opisu w pracy).
 """
 import json
+import re
 import time
 from pathlib import Path
 
 import pandas as pd
 import requests
 
-BASE_URL = "https://understat.com"
 LEAGUE = "EPL"
+MATCHES_PER_SEASON = 380
+OUTAGE_DATE = "20261101"  # bierzemy tylko kopie sprzed awarii Understat
+ARCHIVE = "https://web.archive.org"
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "understat"
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/131.0 Safari/537.36",
-    "X-Requested-With": "XMLHttpRequest",  # bez tego nagłówka serwer nie zwraca JSON
-}
+SOURCES_PATH = RAW_DIR / "sources.csv"
 
 # nazwy z Understat -> nazwy z Football-Data
-
+# jeśli missing_teams() coś zwróci, dopisz brakującą parę tutaj
 TEAM_MAP = {
     "AFC Bournemouth": "Bournemouth",
     "Brighton & Hove Albion": "Brighton",
@@ -50,52 +52,130 @@ TEAM_MAP = {
 }
 
 
-#POBIERANIE
+# ---------- komunikacja z archiwum ----------
 
-def make_session() -> requests.Session:
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    session.get(BASE_URL, timeout=30)  # pierwsze wejście na stronę ustawia ciasteczka
-    return session
-
-
-def download_season(start_year: int, session=None, raw_dir=RAW_DIR,
-                    overwrite=False, delay=2.0) -> Path:
-    # pobiera jeden sezon (np. 2014 = 2014/15) i zapisuje surowy JSON
-    path = Path(raw_dir) / f"{LEAGUE}_{start_year}.json"
-    if path.exists() and not overwrite:
-        return path
-
-    session = session or make_session()
-    response = session.get(f"{BASE_URL}/getLeagueData/{LEAGUE}/{start_year}", timeout=30)
-    response.raise_for_status()
-    data = response.json()  # błąd tutaj = serwer zwrócił stronę HTML zamiast danych
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data), encoding="utf-8")
-    time.sleep(delay)  # przerwa między zapytaniami, żeby nie obciążać serwera
-    return path
+def _get(url: str, params=None, retries=5, delay=5.0) -> requests.Response:
+    # archiwum ogranicza liczbę zapytań na minutę (status 429) i bywa wolne,
+    # więc po odmowie czekamy coraz dłużej i próbujemy ponownie
+    last = "brak odpowiedzi"
+    for attempt in range(1, retries + 1):
+        try:
+            response = requests.get(url, params=params, timeout=90)
+            if response.status_code == 200:
+                time.sleep(delay)  # przerwa między zapytaniami, żeby nie obciążać archiwum
+                return response
+            last = f"status {response.status_code}"
+            wait = int(response.headers.get("Retry-After", 30 * attempt))
+        except requests.RequestException as e:
+            last = type(e).__name__
+            wait = 30 * attempt
+        print(f"  archiwum: {last}, ponawiam za {wait} s (próba {attempt}/{retries})")
+        time.sleep(wait)
+    raise RuntimeError(f"Archiwum nie odpowiada ({last}): {url}")
 
 
-def download_all(start_years, raw_dir=RAW_DIR, overwrite=False) -> list[Path]:
-    session = None
-    paths = []
-    for year in start_years:
-        path = Path(raw_dir) / f"{LEAGUE}_{year}.json"
-        if path.exists() and not overwrite:
-            paths.append(path)
-            continue
-        session = session or make_session()  # sesja tylko wtedy, gdy coś pobieramy
-        paths.append(download_season(year, session, raw_dir, overwrite))
-        print(f"Pobrano sezon {year}/{str(year + 1)[-2:]}")
-    return paths
+def list_snapshots(path: str) -> list[str]:
+    # znaczniki czasu kopii danego adresu, od najnowszej, tylko sprzed awarii
+    response = _get(f"{ARCHIVE}/cdx/search/cdx", params={
+        "url": f"understat.com/{path}",
+        "output": "json",
+        "filter": "statuscode:200",
+        "to": OUTAGE_DATE,
+        "fl": "timestamp",
+    })
+    rows = response.json()[1:] if response.text.strip() else []  # pierwszy wiersz to nagłówek
+    return sorted({r[0] for r in rows}, reverse=True)
 
 
-#PARSOWANIE
+def fetch_snapshot(timestamp: str, path: str) -> str:
+    # "id_" = oryginalna treść strony, bez paska i skryptów archiwum
+    return _get(f"{ARCHIVE}/web/{timestamp}id_/https://understat.com/{path}").text
+
+
+# ---------- odczyt danych z kopii ----------
+
+def _parse_embedded(html: str) -> dict | None:
+    # dane wklejone w kod strony:  var teamsData = JSON.parse('\x7B...');
+    found = dict(re.findall(r"var\s+(\w+)\s*=\s*JSON\.parse\('(.*?)'\)", html))
+    if "datesData" not in found or "teamsData" not in found:
+        return None
+
+    def decode(s):
+        s = re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), s)
+        return json.loads(s)
+
+    try:
+        return {"dates": decode(found["datesData"]), "teams": decode(found["teamsData"])}
+    except json.JSONDecodeError:
+        return None  # kopia obcięta w połowie danych
+
+
+def _parse_api(text: str) -> dict | None:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if "dates" not in data or "teams" not in data:
+        return None
+    return {"dates": data["dates"], "teams": data["teams"]}
+
 
 def _is_true(value) -> bool:
     return str(value).lower() in ("true", "1")
 
+
+def _n_played(data: dict) -> int:
+    return sum(_is_true(m.get("isResult")) for m in data["dates"])
+
+
+# ---------- pobieranie sezonu ----------
+
+def download_season(start_year: int, raw_dir=RAW_DIR, overwrite=False,
+                    max_tries=5) -> tuple[Path, dict]:
+    path = Path(raw_dir) / f"{LEAGUE}_{start_year}.json"
+    if path.exists() and not overwrite:
+        return path, {}
+
+    attempts = [
+        (f"getLeagueData/{LEAGUE}/{start_year}", _parse_api),   # sposób 1: JSON
+        (f"league/{LEAGUE}/{start_year}", _parse_embedded),     # sposób 2: kod strony
+    ]
+    for archive_path, parser in attempts:
+        for timestamp in list_snapshots(archive_path)[:max_tries]:
+            data = parser(fetch_snapshot(timestamp, archive_path))
+            if data is None or _n_played(data) != MATCHES_PER_SEASON:
+                continue  # kopia niepełna albo obcięta, próbujemy starszej
+
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data), encoding="utf-8")
+            source = {
+                "season": f"{start_year}/{str(start_year + 1)[-2:]}",
+                "snapshot": timestamp,
+                "url": f"{ARCHIVE}/web/{timestamp}/https://understat.com/{archive_path}",
+                "method": "json" if parser is _parse_api else "html",
+            }
+            return path, source
+
+    raise RuntimeError(f"Brak pełnej kopii sezonu {start_year}/{str(start_year + 1)[-2:]} w archiwum")
+
+
+def download_all(start_years, raw_dir=RAW_DIR, overwrite=False) -> list[Path]:
+    sources_path = Path(raw_dir) / "sources.csv"
+    sources = pd.read_csv(sources_path, dtype=str) if sources_path.exists() else pd.DataFrame()
+
+    paths = []
+    for year in start_years:
+        path, source = download_season(year, raw_dir, overwrite)
+        paths.append(path)
+        if source:
+            print(f"Pobrano {source['season']} z kopii {source['snapshot']} ({source['method']})")
+            sources = pd.concat([sources, pd.DataFrame([source])], ignore_index=True)
+            sources = sources.drop_duplicates(subset="season", keep="last")
+            sources.to_csv(sources_path, index=False)
+    return paths
+
+
+# ---------- parsowanie ----------
 
 def parse_season(data: dict, start_year: int) -> pd.DataFrame:
     # 1) statystyki drużyn z części "teams", klucz: (drużyna, data meczu)
@@ -113,7 +193,7 @@ def parse_season(data: dict, start_year: int) -> pd.DataFrame:
     # 2) jeden wiersz na rozegrany mecz z części "dates"
     rows = []
     for m in data["dates"]:
-        if not _is_true(m["isResult"]):  # pomijamy mecze jeszcze nierozegrane
+        if not _is_true(m["isResult"]):
             continue
         home, away = m["h"]["title"], m["a"]["title"]
         hs = team_stats[(home, m["datetime"])]
@@ -149,7 +229,7 @@ def load_xg(start_years, raw_dir=RAW_DIR) -> pd.DataFrame:
     return xg
 
 
-#Laczenie z Football-Data
+# ---------- łączenie z Football-Data ----------
 
 def missing_teams(matches: pd.DataFrame, xg: pd.DataFrame) -> set:
     # nazwy z Football-Data, których nie ma w Understat po mapowaniu
@@ -173,5 +253,4 @@ def merge_xg(matches: pd.DataFrame, xg: pd.DataFrame) -> pd.DataFrame:
     print(f"Mecze z innym wynikiem w obu źródłach: {goals_differ.sum()}")
     print(f"Mecze z datą różniącą się o więcej niż 1 dzień: {(days_apart > 1).sum()}")
 
-    # kolumny kontrolne nie są już potrzebne
     return out.drop(columns=["US_Date", "US_FTHG", "US_FTAG"])
