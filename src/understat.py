@@ -182,11 +182,14 @@ def parse_season(data: dict, start_year: int) -> pd.DataFrame:
     team_stats = {}
     for team in data["teams"].values():
         for m in team["history"]:
+            # PPDA = podania rywala (att) / akcje obronne drużyny (def); zapisujemy obie liczby osobno,
+            # bo iloraz z jednego meczu bywa skrajny, a w features.py liczymy iloraz sum z kilku meczów
             ppda = m["ppda"]
             team_stats[(team["title"], m["date"])] = {
                 "npxG": float(m["npxG"]),
                 "xPts": float(m["xpts"]),
-                "PPDA": float(ppda["att"]) / float(ppda["def"]) if float(ppda["def"]) else float("nan"),
+                "PPDA_att": float(ppda["att"]),
+                "PPDA_def": float(ppda["def"]),
                 "Deep": int(m["deep"]),
             }
 
