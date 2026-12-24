@@ -3,3 +3,5 @@ requests
 jupyter
 pyarrow
 matplotlib
+scikit-learn
+scipy

@@ -23,7 +23,6 @@ WARMUP_SEASON = "2014/15" # sezon tylko do rozgrzania cech, nie trafia do wyniku
 
 ELO_START = 1500          # ocena początkowa wszystkich drużyn w pierwszym sezonie
 ELO_K = 20                # jak mocno jeden mecz zmienia ocenę
-ELO_HOME = 50             # przewaga własnego boiska w punktach Elo
 MAX_REST = 14             # dłuższe przerwy (np. letnia) skracamy do 14 dni
 
 ID_COLS = ["MatchID", "Season", "Date", "HomeTeam", "AwayTeam"]
@@ -108,7 +107,8 @@ def add_rest(long: pd.DataFrame) -> pd.DataFrame:
 
 # ---------- Elo ----------
 
-def compute_elo(matches: pd.DataFrame, k=ELO_K, home_adv=ELO_HOME) -> pd.DataFrame:
+def compute_elo(matches: pd.DataFrame, k=ELO_K) -> pd.DataFrame:
+    # podstawowa wersja Elo (Hvattum i Arntzen, 2010), bez przewagi boiska w ocenach
     # idziemy mecz po meczu: zapisujemy oceny sprzed meczu, potem je poprawiamy o wynik
     ratings = {}
     rows = []
@@ -122,7 +122,7 @@ def compute_elo(matches: pd.DataFrame, k=ELO_K, home_adv=ELO_HOME) -> pd.DataFra
         for match_id, home, away, result in zip(season["MatchID"], season["HomeTeam"],
                                                 season["AwayTeam"], season["FTR"]):
             rows.append((match_id, ratings[home], ratings[away]))
-            expected = 1 / (1 + 10 ** ((ratings[away] - ratings[home] - home_adv) / 400))
+            expected = 1 / (1 + 10 ** ((ratings[away] - ratings[home]) / 400))
             score = {"H": 1.0, "D": 0.5, "A": 0.0}[result]
             change = k * (score - expected)
             ratings[home] += change

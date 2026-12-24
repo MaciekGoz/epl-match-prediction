@@ -1,0 +1,131 @@
+"""Modele prognozujące wynik meczu.
+
+Każdy model to klasa z tymi samymi dwiema metodami:
+  fit(train)             - uczy się na rozegranych meczach
+  predict_proba(matches) - zwraca prawdopodobieństwa pH, pD, pA dla podanych meczów
+Dzięki temu evaluate.py może traktować wszystkie modele tak samo.
+"""
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize_scalar
+from scipy.stats import poisson
+from sklearn.linear_model import PoissonRegressor
+
+PROBA_COLS = ["pH", "pD", "pA"]  # wygrana gospodarza, remis, wygrana gościa
+MAX_GOALS = 10                   # wyniki powyżej 10 goli jednej drużyny pomijamy
+HALF_LIFE = 365                  # Dixon-Coles: po tylu dniach waga meczu spada o połowę
+
+
+class PoissonModel:
+    """Gole każdej drużyny mają rozkład Poissona. Oczekiwana liczba goli:
+      gospodarz: exp(base + home_adv + attack[gospodarz] + defence[gość])
+      gość:      exp(base + attack[gość] + defence[gospodarz])
+    """
+
+    def __init__(self, alpha=1e-3):
+        self.alpha = alpha  # siła regularyzacji: ściąga oceny drużyn w stronę średniej (0)
+
+    def fit(self, train: pd.DataFrame, weights=None):
+        # weights: waga każdego meczu; None = wszystkie mecze ważą tyle samo
+        # dwa wiersze na mecz: kto strzela, komu strzela, czy gra u siebie, ile goli
+        home = pd.DataFrame({"team": train["HomeTeam"], "opponent": train["AwayTeam"],
+                             "is_home": 1.0, "goals": train["FTHG"]})
+        away = pd.DataFrame({"team": train["AwayTeam"], "opponent": train["HomeTeam"],
+                             "is_home": 0.0, "goals": train["FTAG"]})
+        rows = pd.concat([home, away], ignore_index=True)
+
+        # nazwa drużyny -> kolumny 0/1, po jednej na drużynę
+        attack = pd.get_dummies(rows["team"], dtype=float)
+        defence = pd.get_dummies(rows["opponent"], dtype=float)
+        X = np.column_stack([attack, defence, rows["is_home"]])
+
+        reg = PoissonRegressor(alpha=self.alpha, max_iter=1000, tol=1e-7)
+        both = None if weights is None else np.concatenate([weights, weights])  # waga dla obu wierszy
+        reg.fit(X, rows["goals"], sample_weight=both)
+
+        n = attack.shape[1]
+        self.base = reg.intercept_
+        self.attack = pd.Series(reg.coef_[:n], index=attack.columns)
+        self.defence = pd.Series(reg.coef_[n:2 * n], index=defence.columns)
+        self.home_adv = reg.coef_[-1]
+        return self
+
+    def expected_goals(self, matches: pd.DataFrame):
+        # drużyna nieobecna w danych treningowych dostaje 0, czyli średnią ligi
+        def rating(ratings, teams):
+            return teams.map(ratings).fillna(0.0).to_numpy(dtype=float)
+
+        home, away = matches["HomeTeam"], matches["AwayTeam"]
+        goals_h = np.exp(self.base + self.home_adv
+                         + rating(self.attack, home) + rating(self.defence, away))
+        goals_a = np.exp(self.base
+                         + rating(self.attack, away) + rating(self.defence, home))
+        return goals_h, goals_a
+
+    def score_matrix(self, matches: pd.DataFrame) -> np.ndarray:
+        # dla każdego meczu tabela 11 x 11: [gole gospodarza, gole gościa] -> prawdopodobieństwo
+        goals_h, goals_a = self.expected_goals(matches)
+        k = np.arange(MAX_GOALS + 1)
+        p_h = poisson.pmf(k, goals_h[:, None])
+        p_a = poisson.pmf(k, goals_a[:, None])
+        return p_h[:, :, None] * p_a[:, None, :]
+
+    def predict_proba(self, matches: pd.DataFrame) -> pd.DataFrame:
+        scores = self.score_matrix(matches)
+        k = np.arange(MAX_GOALS + 1)
+        diff = k[:, None] - k[None, :]  # różnica goli w każdej komórce tabeli
+
+        proba = np.column_stack([
+            scores[:, diff > 0].sum(axis=1),   # gospodarz strzelił więcej
+            scores[:, diff == 0].sum(axis=1),  # po równo
+            scores[:, diff < 0].sum(axis=1),   # gość strzelił więcej
+        ])
+        proba = proba / proba.sum(axis=1, keepdims=True)  # suma dokładnie 1
+        return pd.DataFrame(proba, columns=PROBA_COLS, index=matches.index)
+
+
+class DixonColesModel(PoissonModel):
+    """PoissonModel z dwiema zmianami (Dixon i Coles, 1997):
+      1. nowsze mecze ważą więcej: po half_life dniach waga meczu spada o połowę,
+      2. parametr rho poprawia szanse wyników 0:0, 1:0, 0:1 i 1:1.
+    """
+
+    def __init__(self, half_life=HALF_LIFE, alpha=1e-3):
+        super().__init__(alpha)
+        self.half_life = half_life
+
+    def fit(self, train: pd.DataFrame):
+        days_ago = (train["Date"].max() - train["Date"]).dt.days.to_numpy()
+        weights = 0.5 ** (days_ago / self.half_life)
+        super().fit(train, weights)  # atak, obrona, base i home_adv jak w PoissonModel
+
+        # rho: wartość, przy której prawdziwe wyniki są najbardziej prawdopodobne
+        goals_h, goals_a = self.expected_goals(train)
+        home, away = train["FTHG"].to_numpy(), train["FTAG"].to_numpy()
+
+        def loss(rho):
+            tau = np.ones(len(train))
+            for (i, j), factor in low_score_factors(goals_h, goals_a, rho).items():
+                cell = (home == i) & (away == j)
+                tau[cell] = factor[cell]
+            return -np.sum(weights * np.log(tau))
+
+        self.rho = minimize_scalar(loss, bounds=(-0.2, 0.2), method="bounded").x
+        return self
+
+    def score_matrix(self, matches: pd.DataFrame) -> np.ndarray:
+        scores = super().score_matrix(matches)
+        goals_h, goals_a = self.expected_goals(matches)
+        for (i, j), factor in low_score_factors(goals_h, goals_a, self.rho).items():
+            scores[:, i, j] *= factor
+        return scores
+
+
+def low_score_factors(goals_h, goals_a, rho) -> dict:
+    # przez ile mnożymy szansę wyniku (gole gospodarza, gole gościa); inne wyniki bez zmian
+    return {
+        (0, 0): 1 - goals_h * goals_a * rho,
+        (1, 0): 1 + goals_a * rho,
+        (0, 1): 1 + goals_h * rho,
+        (1, 1): np.full(len(goals_h), 1 - rho),
+    }
