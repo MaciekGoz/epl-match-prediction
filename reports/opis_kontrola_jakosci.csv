@@ -1,0 +1,15 @@
+﻿Kontrola;Liczba przypadków
+Sezony z inną liczbą meczów niż 380;0
+Powtórzone mecze;0
+Drużyny z inną liczbą meczów niż 19 u siebie i 19 na wyjeździe;0
+Drużyna gra dwa razy jednego dnia;0
+Braki poza kursami;0
+Wartości ujemne;0
+Kursy nie większe niż 1;0
+Wynik niezgodny z golami;0
+Więcej goli do przerwy niż w całym meczu;0
+Więcej strzałów celnych niż wszystkich;1
+npxG większe niż xG;0
+Inny wynik w obu źródłach;0
+Data różna o 1 dzień;26
+Data różna o więcej niż 1 dzień;0

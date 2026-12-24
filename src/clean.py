@@ -59,6 +59,9 @@ def build_matches(start_years=SEASONS, raw_dir=RAW_DIR, out_path=MATCHES_PATH) -
     matches = merge_xg(matches, xg)
     check_matches(matches)
 
+    # literówki w pliku źródłowym: spacja na końcu nazwiska i mała litera
+    matches["Referee"] = matches["Referee"].str.strip().replace({"l Mason": "L Mason"})
+
     matches[COUNT_COLS] = matches[COUNT_COLS].astype(int)
     matches.insert(0, "MatchID", range(len(matches)))  # numer meczu w kolejności dat
 

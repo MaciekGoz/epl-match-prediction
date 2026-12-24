@@ -1,0 +1,24 @@
+﻿Kolumny;Znaczenie;Typ;Źródło;Znana;Braki [%]
+MatchID;Numer meczu w kolejności dat;liczba całkowita;własne;przed meczem;0,0
+Season;Sezon, np. 2016/17;tekst;własne;przed meczem;0,0
+Date;Data meczu;data;Football-Data;przed meczem;0,0
+HomeTeam, AwayTeam;Nazwa gospodarza i gościa;tekst;Football-Data;przed meczem;0,0
+Referee;Sędzia główny;tekst;Football-Data;przed meczem;0,0
+FTHG, FTAG;Gole gospodarza i gościa w całym meczu;liczba całkowita;Football-Data;po meczu;0,0
+FTR;Wynik meczu: H - wygrana gospodarza, D - remis, A - wygrana gościa;tekst;Football-Data;po meczu;0,0
+HTHG, HTAG;Gole gospodarza i gościa do przerwy;liczba całkowita;Football-Data;w trakcie meczu;0,0
+HTR;Wynik do przerwy: H, D, A;tekst;Football-Data;w trakcie meczu;0,0
+HS, AS;Strzały gospodarza i gościa;liczba całkowita;Football-Data;po meczu;0,0
+HST, AST;Strzały celne gospodarza i gościa;liczba całkowita;Football-Data;po meczu;0,0
+HC, AC;Rzuty rożne gospodarza i gościa;liczba całkowita;Football-Data;po meczu;0,0
+HF, AF;Faule gospodarza i gościa;liczba całkowita;Football-Data;po meczu;0,0
+HY, AY;Żółte kartki gospodarza i gościa;liczba całkowita;Football-Data;po meczu;0,0
+HR, AR;Czerwone kartki gospodarza i gościa;liczba całkowita;Football-Data;po meczu;0,0
+PSCH, PSCD, PSCA;Kursy zamknięcia Pinnacle na H, D i A;liczba rzeczywista;Football-Data;przed meczem;3,7
+AvgCH, AvgCD, AvgCA;Średnie kursy zamknięcia rynku na H, D i A;liczba rzeczywista;Football-Data;przed meczem;41,7
+xG_H, xG_A;Gole oczekiwane (xG): suma szans na gola ze wszystkich strzałów;liczba rzeczywista;Understat;po meczu;0,0
+npxG_H, npxG_A;Gole oczekiwane bez rzutów karnych;liczba rzeczywista;Understat;po meczu;0,0
+xPts_H, xPts_A;Punkty oczekiwane, wyliczone z xG obu drużyn;liczba rzeczywista;Understat;po meczu;0,0
+PPDA_att_H, PPDA_att_A;Licznik PPDA: podania rywala na jego połowie;liczba rzeczywista;Understat;po meczu;0,0
+PPDA_def_H, PPDA_def_A;Mianownik PPDA: akcje obronne drużyny na połowie rywala;liczba rzeczywista;Understat;po meczu;0,0
+Deep_H, Deep_A;Celne podania blisko bramki rywala (ok. 18 m), bez dośrodkowań;liczba całkowita;Understat;po meczu;0,0
