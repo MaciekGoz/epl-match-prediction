@@ -1,0 +1,26 @@
+﻿Cecha;Nazwa;Jak liczona;Kolumny;Źródło
+elo_diff;Elo;ocena siły przed meczem, zmieniana po każdym wyniku;FTR;Football-Data
+form_points_diff;Punkty;średnia z ostatnich 38 meczów;FTR;Football-Data
+form_xPts_diff;xPts;średnia z ostatnich 38 meczów;xPts_H, xPts_A;Understat
+form_goals_for_diff;Gole strzelone;średnia z ostatnich 38 meczów;FTHG, FTAG;Football-Data
+form_xG_for_diff;xG;średnia z ostatnich 38 meczów;xG_H, xG_A;Understat
+form_npxG_for_diff;npxG;średnia z ostatnich 38 meczów;npxG_H, npxG_A;Understat
+form_shots_for_diff;Strzały;średnia z ostatnich 38 meczów;HS, AS;Football-Data
+form_sot_for_diff;Strzały celne;średnia z ostatnich 38 meczów;HST, AST;Football-Data
+form_deep_for_diff;Deep;średnia z ostatnich 38 meczów;Deep_H, Deep_A;Understat
+form_corners_for_diff;Rzuty rożne;średnia z ostatnich 38 meczów;HC, AC;Football-Data
+form_goals_against_diff;Gole stracone;średnia z ostatnich 38 meczów;FTHG, FTAG;Football-Data
+form_xG_against_diff;xG rywali;średnia z ostatnich 38 meczów;xG_H, xG_A;Understat
+form_npxG_against_diff;npxG rywali;średnia z ostatnich 38 meczów;npxG_H, npxG_A;Understat
+form_shots_against_diff;Strzały rywali;średnia z ostatnich 38 meczów;HS, AS;Football-Data
+form_sot_against_diff;Strzały celne rywali;średnia z ostatnich 38 meczów;HST, AST;Football-Data
+form_deep_against_diff;Deep rywali;średnia z ostatnich 38 meczów;Deep_H, Deep_A;Understat
+form_corners_against_diff;Rzuty rożne rywali;średnia z ostatnich 38 meczów;HC, AC;Football-Data
+form_PPDA_diff;PPDA;suma podań rywali / suma akcji obronnych z ostatnich 38 meczów;PPDA_att_H, PPDA_att_A, PPDA_def_H, PPDA_def_A;Understat
+form_fouls_for_diff;Faule;średnia z ostatnich 38 meczów;HF, AF;Football-Data
+form_fouls_against_diff;Faule rywali;średnia z ostatnich 38 meczów;HF, AF;Football-Data
+form_yellow_for_diff;Żółte kartki;średnia z ostatnich 38 meczów;HY, AY;Football-Data
+form_yellow_against_diff;Żółte kartki rywali;średnia z ostatnich 38 meczów;HY, AY;Football-Data
+form_red_for_diff;Czerwone kartki;średnia z ostatnich 38 meczów;HR, AR;Football-Data
+form_red_against_diff;Czerwone kartki rywali;średnia z ostatnich 38 meczów;HR, AR;Football-Data
+rest_days_diff;Dni odpoczynku;dni od poprzedniego meczu ligowego, najwyżej 14;Date;Football-Data

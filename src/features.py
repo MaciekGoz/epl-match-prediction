@@ -2,7 +2,7 @@
 
 Zasada: cecha meczu może korzystać tylko z meczów rozegranych wcześniej.
 Powstają trzy grupy cech, każda w wersji _H (gospodarz), _A (gość), _diff (różnica):
-  form_*  - średnie z ostatnich WINDOW meczów drużyny (gole, xG, strzały, punkty, ...)
+  form_*  - średnie z ostatnich WINDOW meczów drużyny (gole, xG, strzały, rożne, kartki, punkty, ...)
   elo_*   - ocena siły drużyny przed meczem
   rest_*  - dni od poprzedniego meczu ligowego
 
@@ -17,7 +17,7 @@ from src.clean import MATCHES_PATH, ODDS_COLS, PROCESSED_DIR
 
 FEATURES_PATH = PROCESSED_DIR / "features.parquet"
 
-WINDOW = 10               # z ilu ostatnich meczów liczymy formę
+WINDOW = 38               # z ilu ostatnich meczów liczymy formę (38 = jeden pełny sezon)
 MIN_MATCHES = 3           # przy mniejszej historii forma = NaN (początek sezonu beniaminka)
 WARMUP_SEASON = "2014/15" # sezon tylko do rozgrzania cech, nie trafia do wyniku
 
@@ -38,6 +38,10 @@ STATS = {
     "shots": ("HS", "AS"),
     "sot": ("HST", "AST"),
     "deep": ("Deep_H", "Deep_A"),
+    "corners": ("HC", "AC"),   # rzuty rożne
+    "fouls": ("HF", "AF"),     # faule popełnione
+    "yellow": ("HY", "AY"),    # żółte kartki
+    "red": ("HR", "AR"),       # czerwone kartki
 }
 
 

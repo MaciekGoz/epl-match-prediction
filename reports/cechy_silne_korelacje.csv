@@ -1,0 +1,55 @@
+﻿Cecha 1;Cecha 2;Korelacja
+xG;npxG;0,988
+xG rywali;npxG rywali;0,985
+Elo;Punkty;0,949
+xPts;xG;0,939
+Strzały;Strzały celne;0,935
+xPts;npxG;0,929
+Gole strzelone;xG;0,919
+Gole strzelone;npxG;0,911
+Strzały rywali;Deep rywali;0,907
+xG;Strzały celne;0,907
+npxG;Strzały celne;0,903
+xG rywali;Strzały celne rywali;0,901
+npxG rywali;Strzały celne rywali;0,9
+Gole strzelone;Strzały celne;0,898
+Punkty;Gole strzelone;0,897
+xPts;npxG rywali;-0,895
+xPts;xG rywali;-0,895
+xG;Strzały;0,894
+Punkty;xPts;0,891
+Elo;Gole strzelone;0,89
+npxG;Strzały;0,889
+Elo;xPts;0,879
+Strzały rywali;Strzały celne rywali;0,878
+Elo;xG;0,861
+Punkty;xG;0,86
+Punkty;npxG;0,857
+xPts;Strzały;0,856
+npxG rywali;Deep rywali;0,856
+Elo;npxG;0,854
+npxG rywali;Strzały rywali;0,853
+xPts;Gole strzelone;0,852
+Gole stracone;xG rywali;0,849
+xPts;Deep rywali;-0,847
+xG rywali;Deep rywali;0,845
+xPts;Strzały celne;0,844
+Strzały rywali;Rzuty rożne rywali;0,844
+xG;Deep;0,843
+xG rywali;Strzały rywali;0,842
+Gole stracone;npxG rywali;0,84
+npxG;Deep;0,835
+xPts;Strzały rywali;-0,833
+xPts;Strzały celne rywali;-0,828
+Gole strzelone;Strzały;0,825
+Strzały;Deep;0,823
+Strzały;Rzuty rożne;0,823
+Strzały celne;Deep;0,822
+Punkty;Gole stracone;-0,82
+Elo;Strzały celne;0,815
+Punkty;Strzały celne;0,814
+Strzały celne rywali;Deep rywali;0,814
+Gole strzelone;Deep;0,809
+Deep rywali;Rzuty rożne rywali;0,807
+xPts;Deep;0,807
+Gole stracone;Strzały celne rywali;0,805
