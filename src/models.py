@@ -9,7 +9,12 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
 from scipy.stats import poisson
-from sklearn.linear_model import PoissonRegressor
+from sklearn.feature_selection import f_classif
+from sklearn.linear_model import LogisticRegression, PoissonRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from src.features import feature_columns
 
 PROBA_COLS = ["pH", "pD", "pA"]  # wygrana gospodarza, remis, wygrana gościa
 MAX_GOALS = 10                   # wyniki powyżej 10 goli jednej drużyny pomijamy
@@ -129,3 +134,61 @@ def low_score_factors(goals_h, goals_a, rho) -> dict:
         (0, 1): 1 + goals_h * rho,
         (1, 1): np.full(len(goals_h), 1 - rho),
     }
+
+
+# ---------- modele na cechach ----------
+
+def select_features(X: pd.DataFrame, y: pd.Series, k: int, max_corr: float) -> pd.DataFrame:
+    """Wybiera najwyżej k cech i zwraca tabelę z decyzją dla każdej cechy:
+      1. ranking: im wyższe F (ANOVA), tym bardziej cecha różni się między H, D i A,
+      2. idziemy od góry rankingu i pomijamy cechę, jeśli jej korelacja z którąś
+         z już wybranych jest większa niż max_corr (wnosi tę samą informację).
+    """
+    f_values, _ = f_classif(X, y)
+    ranking = pd.Series(f_values, index=X.columns).sort_values(ascending=False)
+    corr = X.corr(method="spearman").abs()
+
+    selected, rows = [], []
+    for name, f_value in ranking.items():
+        similar = corr.loc[name, selected]  # korelacje z cechami, które już wybraliśmy
+        closest = similar.idxmax() if selected else None
+
+        if selected and similar[closest] > max_corr:
+            decision = "powtórzenie"
+        elif len(selected) == k:
+            decision = "poza limitem"
+        else:
+            decision = "wybrana"
+        rows.append({"Cecha": name, "F": f_value, "Najbliższa wybrana": closest,
+                     "Korelacja": similar.max(), "Decyzja": decision})
+        if decision == "wybrana":
+            selected.append(name)
+    return pd.DataFrame(rows).set_index("Cecha")
+
+
+class LogisticModel:
+    """Regresja logistyczna na różnicach cech (gospodarz minus gość).
+    Całe przygotowanie danych jest wewnątrz fit, więc uczy się tylko na danych uczących.
+    """
+
+    def __init__(self, k=10, max_corr=0.9, alpha=100):
+        self.k = k                # ile cech najwyżej wybieramy
+        self.max_corr = max_corr  # powyżej tej korelacji cecha jest powtórzeniem
+        self.alpha = alpha        # siła regularyzacji: ściąga współczynniki w stronę 0
+
+    def fit(self, train: pd.DataFrame):
+        # brak formy beniaminka = 0, czyli brak różnicy między drużynami
+        X = train[feature_columns(train, "diff")].fillna(0)
+        y = train["FTR"]
+
+        self.selection = select_features(X, y, self.k, self.max_corr)  # tabela ze wszystkimi cechami
+        self.features = list(self.selection.index[self.selection["Decyzja"] == "wybrana"])
+        self.model = make_pipeline(StandardScaler(), LogisticRegression(alpha=self.alpha, max_iter=2000))
+        self.model.fit(X[self.features], y)
+        return self
+
+    def predict_proba(self, matches: pd.DataFrame) -> pd.DataFrame:
+        X = matches[self.features].fillna(0)
+        proba = pd.DataFrame(self.model.predict_proba(X), columns=self.model.classes_, index=matches.index)
+        # scikit-learn układa klasy alfabetycznie (A, D, H), a my zawsze zwracamy H, D, A
+        return proba[["H", "D", "A"]].set_axis(PROBA_COLS, axis=1)

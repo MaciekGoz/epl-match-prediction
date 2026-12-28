@@ -3,6 +3,6 @@ requests
 jupyter
 pyarrow
 matplotlib
-scikit-learn
+scikit-learn>=1.10
 scipy
 
