@@ -1,0 +1,9 @@
+﻿Model;RPS;Log loss;Trafienia [%]
+Częstości H/D/A;0,2314;1,0675;44,4737
+Poisson;0,2144;1,0191;49,9342
+Dixon-Coles;0,2034;0,9866;52,5
+Regresja logistyczna;0,2;0,9768;53,1579
+XGBoost;0,2016;0,9864;53,2895
+Random Forest;0,2022;0,9895;52,8289
+Średnia DC i regresji;0,2004;0,9778;52,6974
+Kursy (AvgC);0,1947;0,9603;55,1316

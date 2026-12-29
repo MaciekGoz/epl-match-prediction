@@ -138,6 +138,20 @@ def low_score_factors(goals_h, goals_a, rho) -> dict:
     }
 
 
+# ---------- punkt odniesienia ----------
+
+class FrequencyModel:
+    """Nie patrzy na drużyny: każdemu meczowi daje częstości H, D i A z wcześniejszych meczów."""
+
+    def fit(self, train: pd.DataFrame):
+        self.shares = train["FTR"].value_counts(normalize=True)
+        return self
+
+    def predict_proba(self, matches: pd.DataFrame) -> pd.DataFrame:
+        return pd.DataFrame([self.shares[["H", "D", "A"]].to_list()] * len(matches),
+                            columns=PROBA_COLS, index=matches.index)
+
+
 # ---------- modele na cechach ----------
 
 def select_features(X: pd.DataFrame, y: pd.Series, k: int, max_corr: float) -> pd.DataFrame:
