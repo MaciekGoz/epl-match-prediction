@@ -20,25 +20,28 @@ def rps(proba: pd.DataFrame, result: pd.Series) -> pd.Series:
     return (error_h**2 + error_hd**2) / 2
 
 
-def walk_forward(make_model, data: pd.DataFrame, seasons: list[str]) -> pd.DataFrame:
+def walk_forward(make_model, data: pd.DataFrame, seasons: list[str], retrain: str = "week") -> pd.DataFrame:
     """Prognozy wszystkich meczów z podanych sezonów, tydzień po tygodniu.
     Przed każdym tygodniem powstaje nowy model i uczy się na wszystkich wcześniejszych meczach.
+    retrain="season" uczy model tylko raz przed sezonem: szybciej, ale mniej dokładnie.
 
     make_model: klasa modelu, np. PoissonModel, albo funkcja, np. lambda: LogisticModel(k=5)
     """
     to_predict = data[data["Season"].isin(seasons)]
+    # tydzień trwa od poniedziałku do niedzieli
+    period = to_predict["Season"] if retrain == "season" else to_predict["Date"].dt.to_period("W")
     parts = []
-    for _, week in to_predict.groupby(to_predict["Date"].dt.to_period("W")):  # od poniedziałku do niedzieli
-        train = data[data["Date"] < week["Date"].min()]
-        parts.append(make_model().fit(train).predict_proba(week))
+    for _, block in to_predict.groupby(period):
+        train = data[data["Date"] < block["Date"].min()]
+        parts.append(make_model().fit(train).predict_proba(block))
     return pd.concat(parts).sort_index()
 
 
-def compare(models: dict, data: pd.DataFrame, seasons: list[str]) -> pd.DataFrame:
+def compare(models: dict, data: pd.DataFrame, seasons: list[str], retrain: str = "week") -> pd.DataFrame:
     """RPS każdego meczu (wiersze) dla każdego modelu (kolumny).
 
     models: nazwa -> to samo co make_model w walk_forward
     """
     result = data.loc[data["Season"].isin(seasons), "FTR"]
-    return pd.DataFrame({name: rps(walk_forward(make_model, data, seasons), result)
+    return pd.DataFrame({name: rps(walk_forward(make_model, data, seasons, retrain), result)
                          for name, make_model in models.items()})

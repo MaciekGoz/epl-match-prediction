@@ -21,7 +21,8 @@ W trakcie realizacji.
 | Regresja logistyczna | `src/models.py` | gotowe |
 | Uczenie co tydzień i RPS | `src/evaluate.py` | gotowe |
 | Dobór ustawień modeli na sezonach 2018/19 - 2021/22 | `notebooks/04_modele.ipynb` | w trakcie |
-| XGBoost, Random Forest | `src/models.py` | planowane |
+| XGBoost | `src/models.py` | gotowe |
+| Random Forest | `src/models.py` | planowane |
 | Ewaluacja na sezonach testowych i porównanie z kursami | `src/evaluate.py` | planowane |
 | Uruchomienie całości jedną komendą | `main.py` | planowane |
 
@@ -83,6 +84,6 @@ Notebooki z katalogu `notebooks/` uruchamia się po kolei:
 1. `01_pobranie_danych.ipynb` - pobiera dane. Pierwsze uruchomienie trwa kilka minut (archiwum internetu), kolejne korzystają z plików na dysku.
 2. `02_opis_i_eda.ipynb` - opis danych i EDA. Wymaga pliku `matches.parquet`, który tworzy komenda `python -m src.clean`.
 3. `03_cechy.ipynb` - buduje `matches.parquet` i `features.parquet`, sprawdza i opisuje cechy.
-4. `04_modele.ipynb` - modele Poissona i Dixona-Colesa, regresja logistyczna, dobór ustawień i porównanie modeli na sezonach walidacyjnych. Liczy się kilka minut.
+4. `04_modele.ipynb` - modele Poissona i Dixona-Colesa, regresja logistyczna, XGBoost, dobór ustawień i porównanie modeli na sezonach walidacyjnych. Całość liczy się ok. 2 godzin, najdłużej dobór ustawień XGBoosta (limit czasu `TIME_LIMIT` w części 5.1).
 
 Docelowo cały proces będzie uruchamiany jedną komendą (`python main.py`).

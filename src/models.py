@@ -13,6 +13,7 @@ from sklearn.feature_selection import f_classif
 from sklearn.linear_model import LogisticRegression, PoissonRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from xgboost import XGBClassifier
 
 from src.features import feature_columns
 
@@ -204,3 +205,38 @@ class LogisticModel:
         proba = pd.DataFrame(self.model.predict_proba(X), columns=self.model.classes_, index=matches.index)
         # scikit-learn układa klasy alfabetycznie (A, D, H), a my zawsze zwracamy H, D, A
         return proba[["H", "D", "A"]].set_axis(PROBA_COLS, axis=1)
+
+
+class XGBoostModel:
+    """XGBoost na różnicach cech: wiele małych drzew, każde następne poprawia błędy poprzednich.
+    Drzewa nie wymagają skalowania i same radzą sobie z brakiem formy beniaminka.
+    """
+
+    def __init__(self, k=3, max_depth=1, n_estimators=50, learning_rate=0.1, min_child_weight=1,
+                 subsample=0.6, colsample_bytree=1.0, reg_lambda=1):
+        # wartości domyślne wybrane na sezonach 2018/19-2021/22 (notebooks/04_modele.ipynb)
+        self.k = k  # ile cech o najwyższym F dostaje model (25 = wszystkie)
+        self.params = {
+            "max_depth": max_depth,                # ile pytań z rzędu może zadać jedno drzewo
+            "n_estimators": n_estimators,          # ile drzew
+            "learning_rate": learning_rate,        # jak mocno każde drzewo poprawia prognozę
+            "min_child_weight": min_child_weight,  # im więcej, tym więcej meczów musi zostać w gałęzi
+            "subsample": subsample,                # jaką część meczów widzi każde drzewo
+            "colsample_bytree": colsample_bytree,  # jaką część cech widzi każde drzewo
+            "reg_lambda": reg_lambda,              # im więcej, tym ostrożniejsze poprawki
+        }
+
+    def fit(self, train: pd.DataFrame):
+        X = train[feature_columns(train, "diff")]
+        y = train["FTR"]
+
+        full = X.dropna()  # F liczymy na meczach, w których obie drużyny mają już formę
+        self.selection = select_features(full, y[full.index], self.k, max_corr=1.0)
+        self.features = list(self.selection.index[self.selection["Decyzja"] == "wybrana"])
+
+        self.model = XGBClassifier(**self.params, random_state=42)  # 42: zawsze te same losowania
+        self.model.fit(X[self.features], y.map({"H": 0, "D": 1, "A": 2}))  # XGBoost wymaga liczb 0, 1, 2
+        return self
+
+    def predict_proba(self, matches: pd.DataFrame) -> pd.DataFrame:
+        return pd.DataFrame(self.model.predict_proba(matches[self.features]), columns=PROBA_COLS, index=matches.index)
