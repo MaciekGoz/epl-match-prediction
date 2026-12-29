@@ -171,15 +171,27 @@ class LogisticModel:
     Całe przygotowanie danych jest wewnątrz fit, więc uczy się tylko na danych uczących.
     """
 
-    def __init__(self, k=10, max_corr=0.9, alpha=100):
+    def __init__(self, k=3, max_corr=1.0, alpha=1, missing="elo"):
+        # wartości domyślne wybrane na sezonach 2018/19-2021/22 (notebooks/04_modele.ipynb)
         self.k = k                # ile cech najwyżej wybieramy
-        self.max_corr = max_corr  # powyżej tej korelacji cecha jest powtórzeniem
+        self.max_corr = max_corr  # powyżej tej korelacji cecha jest powtórzeniem (1.0 = nic nie pomijamy)
         self.alpha = alpha        # siła regularyzacji: ściąga współczynniki w stronę 0
+        self.missing = missing    # czym zastąpić brak formy beniaminka w prognozie: "zero" albo "elo"
+
+    def fill_missing(self, X: pd.DataFrame) -> pd.DataFrame:
+        if self.missing == "zero":
+            return X.fillna(0)  # brak różnicy między drużynami
+        # "elo": taka różnica formy, jaka zwykle towarzyszy takiej różnicy Elo
+        return X.apply(lambda column: column.fillna(self.per_elo[column.name] * X["elo_diff"]))
 
     def fit(self, train: pd.DataFrame):
-        # brak formy beniaminka = 0, czyli brak różnicy między drużynami
-        X = train[feature_columns(train, "diff")].fillna(0)
-        y = train["FTR"]
+        # uczymy się tylko na meczach, w których obie drużyny mają już formę
+        X = train[feature_columns(train, "diff")].dropna()
+        y = train.loc[X.index, "FTR"]
+
+        # o ile zmienia się różnica formy, gdy różnica Elo rośnie o 1 (potrzebne w fill_missing)
+        cov = X.cov()["elo_diff"]
+        self.per_elo = cov / cov["elo_diff"]
 
         self.selection = select_features(X, y, self.k, self.max_corr)  # tabela ze wszystkimi cechami
         self.features = list(self.selection.index[self.selection["Decyzja"] == "wybrana"])
@@ -188,7 +200,7 @@ class LogisticModel:
         return self
 
     def predict_proba(self, matches: pd.DataFrame) -> pd.DataFrame:
-        X = matches[self.features].fillna(0)
+        X = self.fill_missing(matches[feature_columns(matches, "diff")])[self.features]
         proba = pd.DataFrame(self.model.predict_proba(X), columns=self.model.classes_, index=matches.index)
         # scikit-learn układa klasy alfabetycznie (A, D, H), a my zawsze zwracamy H, D, A
         return proba[["H", "D", "A"]].set_axis(PROBA_COLS, axis=1)

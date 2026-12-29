@@ -17,9 +17,12 @@ W trakcie realizacji.
 | Tworzenie cech (forma, xG, Elo, odpoczynek) | `src/features.py` | gotowe |
 | Analiza cech i wybór okna formy | `notebooks/03_cechy.ipynb` | gotowe |
 | Modele Poissona i Dixona-Colesa | `src/models.py` | gotowe |
-| Przygotowanie do modelu i selekcja cech | `src/models.py` | planowane |
-| Regresja logistyczna, XGBoost | `src/models.py` | planowane |
-| Ewaluacja (RPS, log loss) i porównanie z kursami | `src/evaluate.py` | planowane |
+| Przygotowanie do modelu i selekcja cech | `src/models.py` | gotowe |
+| Regresja logistyczna | `src/models.py` | gotowe |
+| Uczenie co tydzień i RPS | `src/evaluate.py` | gotowe |
+| Dobór ustawień modeli na sezonach 2018/19 - 2021/22 | `notebooks/04_modele.ipynb` | w trakcie |
+| XGBoost, Random Forest | `src/models.py` | planowane |
+| Ewaluacja na sezonach testowych i porównanie z kursami | `src/evaluate.py` | planowane |
 | Uruchomienie całości jedną komendą | `main.py` | planowane |
 
 ## Dane
@@ -65,7 +68,7 @@ data/raw/understat/   pobrane dane Understat i sources.csv (poza repozytorium)
 data/processed/       matches.parquet i features.parquet (poza repozytorium)
 src/                  moduły kolejnych etapów
 notebooks/            analiza danych, cech i modeli
-reports/              tabele i wykresy: opis_* (dane), eda_* (EDA), cechy_* (cechy)
+reports/              tabele i wykresy: opis_* (dane), eda_* (EDA), cechy_* (cechy), modele_* (modele)
 ```
 
 ## Uruchomienie
@@ -80,6 +83,6 @@ Notebooki z katalogu `notebooks/` uruchamia się po kolei:
 1. `01_pobranie_danych.ipynb` - pobiera dane. Pierwsze uruchomienie trwa kilka minut (archiwum internetu), kolejne korzystają z plików na dysku.
 2. `02_opis_i_eda.ipynb` - opis danych i EDA. Wymaga pliku `matches.parquet`, który tworzy komenda `python -m src.clean`.
 3. `03_cechy.ipynb` - buduje `matches.parquet` i `features.parquet`, sprawdza i opisuje cechy.
-4. `04_modele.ipynb` - modele Poissona i Dixona-Colesa.
+4. `04_modele.ipynb` - modele Poissona i Dixona-Colesa, regresja logistyczna, dobór ustawień i porównanie modeli na sezonach walidacyjnych. Liczy się kilka minut.
 
 Docelowo cały proces będzie uruchamiany jedną komendą (`python main.py`).

@@ -1,26 +1,26 @@
-﻿Cecha;F;Najbliższa wybrana;Korelacja;Decyzja
-Elo;220,604;;;wybrana
-xPts;219,442;Elo;0,871;wybrana
-xG;202,477;xPts;0,939;powtórzenie
-Gole strzelone;198,238;Elo;0,881;wybrana
-npxG;198,07;xPts;0,93;powtórzenie
-Punkty;191,8;Elo;0,938;powtórzenie
-Strzały celne;186,512;Gole strzelone;0,895;wybrana
-Strzały;183,413;Strzały celne;0,936;powtórzenie
-Deep;170,361;Strzały celne;0,823;wybrana
-npxG rywali;164,233;xPts;0,892;wybrana
-Rzuty rożne;163,284;xPts;0,785;wybrana
-xG rywali;163,045;npxG rywali;0,984;powtórzenie
-Deep rywali;152,845;npxG rywali;0,849;wybrana
-Strzały celne rywali;150,696;npxG rywali;0,894;wybrana
-Strzały rywali;146,124;Deep rywali;0,906;powtórzenie
-Rzuty rożne rywali;141,325;Deep rywali;0,804;wybrana
-Gole stracone;133,604;npxG rywali;0,828;poza limitem
-PPDA;91,136;Strzały celne;0,704;poza limitem
-Faule;20,728;Gole strzelone;0,339;poza limitem
-Żółte kartki;17,449;Gole strzelone;0,277;poza limitem
-Żółte kartki rywali;10,895;Rzuty rożne;0,253;poza limitem
-Czerwone kartki;3,642;Strzały celne rywali;0,155;poza limitem
-Faule rywali;1,998;Strzały celne rywali;0,212;poza limitem
-Dni odpoczynku;1,204;Strzały celne;0,148;poza limitem
-Czerwone kartki rywali;0,536;Deep rywali;0,078;poza limitem
+﻿Cecha;F;Decyzja
+xPts;220,4;wybrana
+Elo;217,0;wybrana
+xG;203,3;wybrana
+Gole strzelone;199,1;poza limitem
+npxG;198,9;poza limitem
+Punkty;192,6;poza limitem
+Strzały celne;187,3;poza limitem
+Strzały;184,1;poza limitem
+Deep;171,0;poza limitem
+npxG rywali;164,8;poza limitem
+Rzuty rożne;163,9;poza limitem
+xG rywali;163,6;poza limitem
+Deep rywali;153,3;poza limitem
+Strzały celne rywali;151,2;poza limitem
+Strzały rywali;146,6;poza limitem
+Rzuty rożne rywali;141,8;poza limitem
+Gole stracone;133,9;poza limitem
+PPDA;91,3;poza limitem
+Faule;20,8;poza limitem
+Żółte kartki;17,5;poza limitem
+Żółte kartki rywali;10,9;poza limitem
+Czerwone kartki;3,6;poza limitem
+Faule rywali;2,0;poza limitem
+Dni odpoczynku;1,2;poza limitem
+Czerwone kartki rywali;0,5;poza limitem

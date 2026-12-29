@@ -2,6 +2,7 @@
 
   rps          - błąd prognozy każdego meczu (im niższy, tym lepiej)
   walk_forward - prognozy na kolejne tygodnie, model za każdym razem uczy się od nowa
+  compare      - RPS kilku modeli na tych samych meczach
 """
 import pandas as pd
 
@@ -31,3 +32,13 @@ def walk_forward(make_model, data: pd.DataFrame, seasons: list[str]) -> pd.DataF
         train = data[data["Date"] < week["Date"].min()]
         parts.append(make_model().fit(train).predict_proba(week))
     return pd.concat(parts).sort_index()
+
+
+def compare(models: dict, data: pd.DataFrame, seasons: list[str]) -> pd.DataFrame:
+    """RPS każdego meczu (wiersze) dla każdego modelu (kolumny).
+
+    models: nazwa -> to samo co make_model w walk_forward
+    """
+    result = data.loc[data["Season"].isin(seasons), "FTR"]
+    return pd.DataFrame({name: rps(walk_forward(make_model, data, seasons), result)
+                         for name, make_model in models.items()})
