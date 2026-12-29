@@ -1,0 +1,24 @@
+﻿Ustawienie;Wartość;Mediana RPS
+k;3,0;0,2023
+k;4,0;0,2029
+k;5,0;0,2027
+k;10,0;0,2031
+k;15,0;0,2029
+max_depth;2,0;0,2031
+max_depth;3,0;0,2022
+max_depth;4,0;0,2023
+max_depth;6,0;0,2029
+max_depth;8,0;0,2034
+max_depth;12,0;0,2037
+min_samples_leaf;5,0;0,2028
+min_samples_leaf;10,0;0,2025
+min_samples_leaf;20,0;0,2023
+min_samples_leaf;50,0;0,2022
+min_samples_leaf;100,0;0,2034
+min_samples_leaf;200,0;0,2069
+max_features;0,34;0,2028
+max_features;0,67;0,2028
+max_features;1,0;0,2029
+max_samples;0,3;0,2027
+max_samples;0,6;0,2029
+max_samples;1,0;0,2029

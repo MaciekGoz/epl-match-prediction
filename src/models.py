@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
 from scipy.stats import poisson
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_selection import f_classif
 from sklearn.linear_model import LogisticRegression, PoissonRegressor
 from sklearn.pipeline import make_pipeline
@@ -240,3 +241,36 @@ class XGBoostModel:
 
     def predict_proba(self, matches: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(self.model.predict_proba(matches[self.features]), columns=PROBA_COLS, index=matches.index)
+
+
+class RandomForestModel:
+    """Las losowy na różnicach cech: każde drzewo uczy się osobno na losowej części meczów,
+    a prognoza to średnia ze wszystkich drzew. Skalowanie jest niepotrzebne, brak formy zostaje brakiem.
+    """
+
+    def __init__(self, k=3, max_depth=6, min_samples_leaf=20, max_features=0.34, max_samples=0.3, n_estimators=300):
+        self.k = k  # ile cech o najwyższym F dostaje model (25 = wszystkie)
+        self.params = {
+            "max_depth": max_depth,                # ile pytań z rzędu może zadać jedno drzewo
+            "min_samples_leaf": min_samples_leaf,  # ile meczów musi zostać w każdej końcowej gałęzi
+            "max_features": max_features,          # jaką część cech drzewo rozważa przy każdym pytaniu
+            "max_samples": max_samples,            # jaką część meczów losuje każde drzewo
+            "n_estimators": n_estimators,          # ile drzew; więcej nie przeucza lasu, ale wydłuża liczenie
+        }
+
+    def fit(self, train: pd.DataFrame):
+        X = train[feature_columns(train, "diff")]
+        y = train["FTR"]
+
+        full = X.dropna()  # F liczymy na meczach, w których obie drużyny mają już formę
+        self.selection = select_features(full, y[full.index], self.k, max_corr=1.0)
+        self.features = list(self.selection.index[self.selection["Decyzja"] == "wybrana"])
+
+        self.model = RandomForestClassifier(**self.params, random_state=42, n_jobs=-1)
+        self.model.fit(X[self.features], y)
+        return self
+
+    def predict_proba(self, matches: pd.DataFrame) -> pd.DataFrame:
+        proba = pd.DataFrame(self.model.predict_proba(matches[self.features]),
+                             columns=self.model.classes_, index=matches.index)
+        return proba[["H", "D", "A"]].set_axis(PROBA_COLS, axis=1)  # z kolejności A, D, H na H, D, A
