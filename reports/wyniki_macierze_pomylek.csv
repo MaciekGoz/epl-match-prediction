@@ -1,0 +1,25 @@
+﻿Model;Naprawdę;H;D;A
+Częstości H/D/A;H;676;0;0
+Częstości H/D/A;D;366;0;0
+Częstości H/D/A;A;478;0;0
+Poisson;H;523;0;153
+Poisson;D;240;0;126
+Poisson;A;242;0;236
+Dixon-Coles;H;519;0;157
+Dixon-Coles;D;220;0;146
+Dixon-Coles;A;199;0;279
+Regresja logistyczna;H;530;0;146
+Regresja logistyczna;D;223;0;143
+Regresja logistyczna;A;200;0;278
+XGBoost;H;539;0;137
+XGBoost;D;227;0;139
+XGBoost;A;207;0;271
+Random Forest;H;522;0;154
+Random Forest;D;219;0;147
+Random Forest;A;197;0;281
+Średnia DC i regresji;H;524;0;152
+Średnia DC i regresji;D;222;0;144
+Średnia DC i regresji;A;201;0;277
+Kursy (AvgC);H;546;0;130
+Kursy (AvgC);D;221;0;145
+Kursy (AvgC);A;186;0;292

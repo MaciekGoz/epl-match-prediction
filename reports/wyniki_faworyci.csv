@@ -1,0 +1,7 @@
+﻿Czyj faworyt;Wygrał;Remis;Przegrał;Wygrał [%];Remis [%];Przegrał [%]
+Kursy (AvgC);838;366;316;55,1;24,1;20,8
+Regresja logistyczna;808;366;346;53,2;24,1;22,8
+XGBoost;810;366;344;53,3;24,1;22,6
+Random Forest;803;366;351;52,8;24,1;23,1
+Dixon-Coles;798;366;356;52,5;24,1;23,4
+Poisson;759;366;395;49,9;24,1;26,0

@@ -1,0 +1,11 @@
+﻿Model;Największa różnica [pkt proc.];Mecze;RPS modelu;RPS kursów;Różnica
+Dixon-Coles;do 5;689;0,1901;0,1887;0,0014
+Dixon-Coles;5-10;507;0,2051;0,2017;0,0035
+Dixon-Coles;10-15;218;0,22;0,1932;0,0268
+Dixon-Coles;15-20;83;0,2432;0,2076;0,0355
+Dixon-Coles;od 20;23;0,2598;0,1899;0,0699
+Regresja logistyczna;do 5;746;0,1901;0,1896;0,0005
+Regresja logistyczna;5-10;524;0,2031;0,1985;0,0046
+Regresja logistyczna;10-15;178;0,2092;0,1979;0,0113
+Regresja logistyczna;15-20;58;0,2457;0,2225;0,0232
+Regresja logistyczna;od 20;14;0,3055;0,1692;0,1363

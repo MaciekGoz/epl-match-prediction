@@ -6,3 +6,4 @@ matplotlib
 scikit-learn>=1.10
 scipy
 xgboost
+streamlit>=1.50

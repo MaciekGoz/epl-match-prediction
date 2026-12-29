@@ -1,0 +1,63 @@
+﻿Model;Przedział od [%];Średnia szansa [%];Jak często [%];Przypadki
+Poisson;0;7,8;5,7;105
+Poisson;10;16,0;19,9;637
+Poisson;20;24,8;26,6;1829
+Poisson;30;34,9;32,9;668
+Poisson;40;44,8;42,9;580
+Poisson;50;54,7;51,0;345
+Poisson;60;64,5;57,9;240
+Poisson;70;74,7;71,3;129
+Dixon-Coles;0;7,2;6,9;130
+Dixon-Coles;10;16,1;15,3;675
+Dixon-Coles;20;24,8;26,0;1761
+Dixon-Coles;30;34,9;34,3;686
+Dixon-Coles;40;44,9;44,3;526
+Dixon-Coles;50;54,5;54,0;361
+Dixon-Coles;60;64,6;63,1;260
+Dixon-Coles;70;75,0;74,4;117
+Dixon-Coles;80;83,8;82,9;41
+Regresja logistyczna;0;6,8;7,4;216
+Regresja logistyczna;10;15,9;16,5;714
+Regresja logistyczna;20;24,6;25,6;1780
+Regresja logistyczna;30;35,0;38,1;473
+Regresja logistyczna;40;44,9;42,9;443
+Regresja logistyczna;50;54,7;51,1;409
+Regresja logistyczna;60;64,7;59,9;299
+Regresja logistyczna;70;74,7;72,5;178
+Regresja logistyczna;80;83,7;89,6;48
+XGBoost;0;8,0;11,3;194
+XGBoost;10;16,0;17,3;810
+XGBoost;20;25,3;25,5;1635
+XGBoost;30;34,3;34,4;596
+XGBoost;40;45,0;43,9;471
+XGBoost;50;54,6;56,9;348
+XGBoost;60;64,8;58,9;285
+XGBoost;70;74,1;70,3;145
+XGBoost;80;83,9;80,3;76
+Random Forest;0;7,4;10,7;243
+Random Forest;10;16,0;17,9;812
+Random Forest;20;25,2;25,8;1518
+Random Forest;30;34,1;33,9;685
+Random Forest;40;45,2;44,5;447
+Random Forest;50;54,9;55,1;332
+Random Forest;60;64,6;59,3;273
+Random Forest;70;74,4;70,3;155
+Random Forest;80;84,9;76,6;94
+Średnia DC i regresji;0;7,0;6,6;151
+Średnia DC i regresji;10;15,9;15,4;675
+Średnia DC i regresji;20;24,7;25,5;1835
+Średnia DC i regresji;30;35,0;36,2;542
+Średnia DC i regresji;40;44,9;42,5;506
+Średnia DC i regresji;50;54,7;53,8;400
+Średnia DC i regresji;60;64,8;64,1;273
+Średnia DC i regresji;70;74,6;73,7;133
+Średnia DC i regresji;80;83,6;86,7;45
+Kursy (AvgC);0;7,4;5,5;163
+Kursy (AvgC);10;15,9;15,0;748
+Kursy (AvgC);20;25,4;25,4;1733
+Kursy (AvgC);30;34,5;35,5;611
+Kursy (AvgC);40;44,7;42,9;468
+Kursy (AvgC);50;55,1;56,7;386
+Kursy (AvgC);60;64,8;65,0;246
+Kursy (AvgC);70;74,6;75,5;151
+Kursy (AvgC);80;83,8;88,9;54

@@ -23,7 +23,8 @@ W trakcie realizacji.
 | Dobór ustawień modeli na sezonach 2018/19 - 2021/22 | `notebooks/04_modele.ipynb` | gotowe |
 | XGBoost | `src/models.py` | gotowe |
 | Random Forest | `src/models.py` | gotowe |
-| Ewaluacja na sezonach testowych i porównanie z kursami | `src/evaluate.py` | planowane |
+| Ewaluacja na sezonach testowych i porównanie z kursami | `src/evaluate.py`, `notebooks/05_wyniki.ipynb` | gotowe |
+| Aplikacja z prognozami meczów | `app.py`, `src/live.py` | gotowe |
 | Uruchomienie całości jedną komendą | `main.py` | planowane |
 
 ## Dane
@@ -67,9 +68,10 @@ Cecha meczu korzysta tylko z meczów rozegranych wcześniej. Każda powstaje w t
 data/raw/             pobrane pliki CSV Football-Data (poza repozytorium)
 data/raw/understat/   pobrane dane Understat i sources.csv (poza repozytorium)
 data/processed/       matches.parquet i features.parquet (poza repozytorium)
+app.py                aplikacja Streamlit z prognozami
 src/                  moduły kolejnych etapów
 notebooks/            analiza danych, cech i modeli
-reports/              tabele i wykresy: opis_* (dane), eda_* (EDA), cechy_* (cechy), modele_* (modele)
+reports/              tabele i wykresy: opis_* (dane), eda_* (EDA), cechy_* (cechy), modele_* (modele), wyniki_* (test)
 ```
 
 ## Uruchomienie
@@ -85,5 +87,14 @@ Notebooki z katalogu `notebooks/` uruchamia się po kolei:
 2. `02_opis_i_eda.ipynb` - opis danych i EDA. Wymaga pliku `matches.parquet`, który tworzy komenda `python -m src.clean`.
 3. `03_cechy.ipynb` - buduje `matches.parquet` i `features.parquet`, sprawdza i opisuje cechy.
 4. `04_modele.ipynb` - modele Poissona i Dixona-Colesa, regresja logistyczna, XGBoost, Random Forest, dobór ustawień i porównanie modeli na sezonach walidacyjnych. Całość liczy się ok. 3 godzin, najdłużej dobór ustawień XGBoosta (limit czasu `TIME_LIMIT` w części 5.1) i lasu (część 6.1).
+5. `05_wyniki.ipynb` - wyniki na sezonach testowych 2022/23 - 2025/26: porównanie modeli i kursów, hipotezy, macierze pomyłek, kalibracja, wybrane cechy, faworyci. Liczy się kilka minut.
 
 Docelowo cały proces będzie uruchamiany jedną komendą (`python main.py`).
+
+## Aplikacja
+
+```bash
+streamlit run app.py
+```
+
+Aplikacja pokazuje prognozy meczów trwającego sezonu 2026/27: szanse wyniku, tabelę dokładnych wyników, siłę drużyn i porównanie z kursami. Korzysta z modelu Dixona-Colesa, bo potrzebuje on tylko dat, drużyn i goli (Understat jest niedostępny, a xG z innego źródła pochodziłoby z innego modelu). Wyniki pobiera z Football-Data, można je też dopisać ręcznie. Prognozy można zapisać przed meczami do `reports/aplikacja_prognozy.csv` i porównać z wynikami. Wymaga pliku `matches.parquet` i nie zmienia danych, na których opiera się ewaluacja.
